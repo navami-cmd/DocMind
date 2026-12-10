@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marginalia — your notes, in conversation</title>
+<meta name="description" content="Upload your PDFs and ask questions. Answers come only from your documents, with page citations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✦%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#764342; --deep:#4A2423; --card:rgba(74,36,35,.62); --cream:#F6E9E0;
+  --muted:rgba(246,233,224,.72); --gold:#E8C9A0; --line:rgba(255,232,222,.16);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'DM Sans',system-ui,sans-serif; --hand:'Caveat',cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{
+  margin:0;font-family:var(--sans);color:var(--cream);line-height:1.6;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:42px 42px;background-attachment:fixed;
+}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(94,47,46,.78);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{white-space:nowrap;font-family:var(--serif);font-size:1.7rem;font-weight:600;text-decoration:none;letter-spacing:.02em}
+.logo span{color:var(--gold)}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;align-items:center}
+nav a.link{text-decoration:none;color:var(--muted);font-size:.95rem}
+nav a.link:hover{color:var(--cream)}
+
+/* buttons */
+.btn{display:inline-block;border:0;cursor:pointer;font:600 1rem var(--sans);text-decoration:none;
+  background:var(--gold);color:var(--deep);padding:.8rem 1.7rem;border-radius:999px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.28);background:#F0D7B4}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid rgba(232,201,160,.55)}
+.btn.ghost:hover{background:rgba(232,201,160,.12)}
+.btn.small{padding:.55rem 1.2rem;font-size:.92rem;white-space:nowrap}
+
+/* hero */
+.hero{text-align:center;padding:96px 0 72px}
+.eyebrow{font-family:var(--hand);font-size:1.7rem;color:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,8vw,5.6rem);line-height:1;margin:.1em 0 .25em;letter-spacing:.01em}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p.lead{max-width:640px;margin:0 auto 2rem;font-size:1.15rem;color:var(--muted)}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* sections */
+section{padding:56px 0}
+h2.title{font-family:var(--serif);font-size:2.4rem;font-weight:600;text-align:center;margin:0 0 .3em}
+.sub{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 2.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.card .num{font-family:var(--hand);font-size:1.8rem;color:var(--gold)}
+.card h3{font-family:var(--serif);font-size:1.5rem;margin:.1em 0 .3em}
+.card p{margin:0;color:var(--muted)}
+
+/* workspace */
+.workspace{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.workspace>*{min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.panel h3{font-family:var(--serif);font-size:1.5rem;margin:0 0 .6rem;color:var(--gold)}
+.drop{display:block;border:1.5px dashed rgba(232,201,160,.55);border-radius:16px;padding:26px 14px;text-align:center;cursor:pointer;
+  background:rgba(74,36,35,.4);transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:rgba(232,201,160,.12);border-color:var(--gold)}
+.drop strong{display:block}
+.drop small{color:var(--muted)}
+.drop input{display:none}
+.files{list-style:none;margin:12px 0;padding:0;font-size:.92rem}
+.files li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(0,0,0,.14);border-radius:10px;margin-bottom:6px}
+.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li span:last-child{color:var(--muted);white-space:nowrap}
+.status{font-size:.9rem;color:var(--gold);min-height:1.3em;margin-top:10px}
+details.adv{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:.95rem}
+label.f{display:block;margin-top:12px;font-size:.88rem;color:var(--muted)}
+select,input[type=number]{width:100%;margin-top:4px;padding:.55rem .7rem;border-radius:10px;border:1px solid var(--line);
+  background:rgba(0,0,0,.2);color:var(--cream);font:inherit}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.92rem}
+
+.chat{display:flex;flex-direction:column;min-height:560px}
+.msgs{flex:1;overflow-y:auto;max-height:62vh;padding-right:4px;display:flex;flex-direction:column;gap:16px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:360px;padding:30px 0}
+.empty .big{font-family:var(--hand);font-size:2rem;color:var(--gold)}
+.bubble{padding:14px 18px;border-radius:18px;max-width:92%;word-wrap:break-word}
+.bubble.user{align-self:flex-end;background:var(--gold);color:var(--deep);border-bottom-right-radius:6px;font-weight:500}
+.bubble.bot{align-self:flex-start;background:rgba(0,0,0,.2);border:1px solid var(--line);border-bottom-left-radius:6px;width:100%}
+.bubble.bot .note{color:var(--gold);font-size:.9rem;margin-bottom:8px}
+.cite{background:rgba(232,201,160,.2);color:var(--gold);border:1px solid rgba(232,201,160,.5);border-radius:999px;
+  font:600 .78rem var(--sans);padding:0 7px;margin:0 2px;cursor:pointer}
+.cite:hover{background:var(--gold);color:var(--deep)}
+.src{margin-top:10px}
+.src details{background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:12px;margin-top:8px;padding:8px 12px}
+.src summary{cursor:pointer;font-size:.92rem}
+.src p{margin:8px 0 2px;font-size:.9rem;color:var(--muted);white-space:pre-wrap}
+.src h4{margin:12px 0 0;font-family:var(--serif);font-size:1.15rem;color:var(--gold);font-weight:600}
+.insp{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}
+.insp th,.insp td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.insp th{color:var(--gold);font-weight:600}
+.table-wrap{overflow-x:auto}
+.dots span{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:var(--gold);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{background:transparent;color:var(--cream);border:1px solid rgba(232,201,160,.5);border-radius:999px;padding:.35rem .9rem;
+  cursor:pointer;font:.88rem var(--sans)}
+.chip:hover{background:rgba(232,201,160,.15)}
+.askbar{display:flex;gap:10px;margin-top:16px}
+.askbar input{flex:1;padding:.9rem 1.2rem;border-radius:999px;border:1px solid rgba(232,201,160,.5);background:rgba(74,36,35,.85);
+  color:var(--cream);font:1rem var(--sans);outline:none}
+.askbar input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,201,160,.18)}
+.askbar input:disabled{opacity:.55}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#2f1514;color:var(--cream);
+  border:1px solid var(--gold);padding:.8rem 1.3rem;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:.9rem;margin-top:40px;background:rgba(74,36,35,.5)}
+
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)}.chat{min-height:480px}nav ul .hide-m{display:none}.hero{padding:64px 0 48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">Marginalia <span>✦</span></a>
+    <ul>
+      <li><a class="link hide-m" href="#how">How it works</a></li>
+      <li><a class="link hide-m" href="#why">Why it’s different</a></li>
+      <li><a class="btn small" href="#app">Open the app</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">your notes, in conversation</div>
+    <h1>Ask your notes<br><em>anything.</em></h1>
+    <p class="lead">Upload your lecture notes, papers or textbooks. Marginalia answers only from your own pages, and shows you exactly where each answer came from.</p>
+    <div class="cta">
+      <a class="btn" href="#app">Start studying</a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="title">Three steps, no setup</h2>
+    <p class="sub">Your library stays private to your browser session.</p>
+    <div class="cards">
+      <div class="card"><div class="num">1. upload</div><h3>Drop in your PDFs</h3><p>Notes, papers, textbooks or rulebooks. Up to five files at a time.</p></div>
+      <div class="card"><div class="num">2. ask</div><h3>Ask in plain language</h3><p>“What’s the difference between overfitting and underfitting?” Get a clear answer in seconds.</p></div>
+      <div class="card"><div class="num">3. verify</div><h3>Check the source</h3><p>Every answer cites the file and page, so you can read the original and trust what you learn.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="app">
+  <div class="wrap">
+    <h2 class="title">Your study desk</h2>
+    <p class="sub">Build your library, then start asking.</p>
+    <div class="workspace">
+
+      <aside class="panel">
+        <h3>✦ Your library</h3>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="application/pdf,.pdf" multiple>
+          <strong>Drop PDFs here</strong>
+          <small>or click to browse · max 5 files, 25 MB each</small>
+        </label>
+        <ul class="files" id="fileList"></ul>
+        <button class="btn" id="build" style="width:100%" disabled>Build my library</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <details class="adv">
+          <summary>Advanced settings</summary>
+          <label class="f">Search mode
+            <select id="mode"><option value="hybrid">Hybrid (best)</option><option value="vector">Meaning only</option><option value="keyword">Keywords only</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="rerank" checked> Re-rank results for accuracy</label>
+          <label class="f">Passages used per answer
+            <input type="number" id="k" min="1" max="10" value="4">
+          </label>
+          <label class="f">Passage size (applies when you build)
+            <select id="chunk"><option value="150">Small</option><option value="200" selected>Medium</option><option value="300">Large</option></select>
+          </label>
+        </details>
+      </aside>
+
+      <div class="panel chat">
+        <div class="msgs" id="msgs" aria-live="polite">
+          <div class="empty" id="empty">
+            <div class="big">nothing here yet</div>
+            <p>Add a PDF on the left and build your library. Then ask your first question.</p>
+          </div>
+        </div>
+        <div class="chips" id="chips" hidden></div>
+        <form class="askbar" id="askForm">
+          <input id="q" type="text" placeholder="Build your library first…" maxlength="1000" autocomplete="off" disabled>
+          <button class="btn" id="send" disabled>Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <h2 class="title">Built to be trusted</h2>
+    <p class="sub">Most chatbots guess. Marginalia is designed to show its work.</p>
+    <div class="cards">
+      <div class="card"><h3>Grounded answers</h3><p>It answers only from your documents, and says so honestly when the answer isn’t there.</p></div>
+      <div class="card"><h3>Hybrid retrieval</h3><p>Meaning-based and keyword search work together, then a second model re-ranks the best passages.</p></div>
+      <div class="card"><h3>See how it was found</h3><p>Open the inspector under any answer to see the passages and scores behind it.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Marginalia ✦ built with FastAPI, FAISS, BM25 and transformers · your notes, in conversation</div></footer>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let sid = null;
+  try { sid = localStorage.getItem('mg_sid'); } catch(e) {}
+  if (!sid) {
+    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'sid-' + Date.now().toString(16) + Math.random().toString(16).slice(2);
+    try { localStorage.setItem('mg_sid', sid); } catch(e) {}
+  }
+  const H = { 'X-Session-Id': sid };
+  let picked = [], ready = false;
+
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 4200);
+  }
+  async function api(url, opts){
+    const res = await fetch(url, opts);
+    let data = null; try { data = await res.json(); } catch(e) {}
+    if (!res.ok) throw new Error((data && data.detail && (typeof data.detail === 'string' ? data.detail : 'Please check your input.')) || 'Something went wrong. Please try again.');
+    return data;
+  }
+
+  /* file picking */
+  const drop = $('#drop'), fileIn = $('#file');
+  function setFiles(list){
+    picked = Array.from(list).filter(f => f.name.toLowerCase().endsWith('.pdf')).slice(0, 5);
+    $('#fileList').innerHTML = picked.map(f => `<li><span>${esc(f.name)}</span><span>${(f.size/1048576).toFixed(1)} MB</span></li>`).join('');
+    $('#build').disabled = picked.length === 0;
+    if (list.length && !picked.length) toast('Please choose PDF files.');
+  }
+  fileIn.addEventListener('change', () => setFiles(fileIn.files));
+  ['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', ev => setFiles(ev.dataTransfer.files));
+
+  /* ready state */
+  function setReady(info){
+    ready = true;
+    $('#q').disabled = false; $('#send').disabled = false;
+    $('#q').placeholder = 'Ask something about your notes…';
+    $('#status').textContent = `Ready · ${info.passages} passages from ${info.files.length} file${info.files.length>1?'s':''}`;
+    const chips = $('#chips');
+    chips.hidden = false;
+    chips.innerHTML = ['Summarize the key ideas','List the main definitions','Make a revision checklist']
+      .map(t => `<button type="button" class="chip">${esc(t)}</button>`).join('');
+    const empty = $('#empty');
+    if (empty) empty.innerHTML = '<div class="big">your library is ready</div><p>Ask a question below, or try one of the suggestions.</p>';
+  }
+
+  /* build library */
+  $('#build').addEventListener('click', async () => {
+    const btn = $('#build'); btn.disabled = true; btn.textContent = 'Reading your pages…';
+    $('#status').textContent = 'This can take a minute the first time.';
+    const fd = new FormData();
+    picked.forEach(f => fd.append('files', f));
+    fd.append('chunk_size', $('#chunk').value);
+    try {
+      const info = await api('/api/upload', { method:'POST', headers:H, body:fd });
+      setReady(info);
+      $('#msgs').scrollTop = 0;
+    } catch(e){ $('#status').textContent = ''; toast(e.message); }
+    btn.textContent = 'Build my library'; btn.disabled = picked.length === 0;
+  });
+
+  /* chat */
+  function addBubble(cls, html){
+    const empty = $('#empty'); if (empty) empty.remove();
+    const d = document.createElement('div'); d.className = 'bubble ' + cls; d.innerHTML = html;
+    $('#msgs').appendChild(d); $('#msgs').scrollTop = $('#msgs').scrollHeight; return d;
+  }
+  function fmt(text){
+    return esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')
+      .replace(/\[(\d+)\]/g,'<button type="button" class="cite" data-n="$1">$1</button>');
+  }
+  function sourcesHtml(res){
+    const items = res.sources.map((s,i) => `<details id="src-${i+1}"><summary>[${i+1}] ${esc(s.source)} · page ${s.page}</summary><p>${esc(s.text)}</p></details>`).join('');
+    const rows = res.sources.map((s,i) => `<tr><td>${i+1}</td><td>${esc(s.source)}</td><td>${s.page}</td><td>${s.vector_score.toFixed(2)}</td><td>${s.bm25_score.toFixed(1)}</td><td>${s.rerank_score!==undefined ? s.rerank_score.toFixed(2) : '—'}</td></tr>`).join('');
+    return `<div class="src"><h4>Sources</h4>${items}
+      <details><summary>🔍 How this answer was found</summary><div class="table-wrap"><table class="insp">
+      <tr><th>#</th><th>File</th><th>Page</th><th>Meaning</th><th>Keyword</th><th>Re-rank</th></tr>${rows}</table></div></details></div>`;
+  }
+  async function ask(question){
+    addBubble('user', esc(question));
+    const wait = addBubble('bot', '<span class="dots"><span></span><span></span><span></span></span>');
+    $('#q').disabled = true; $('#send').disabled = true;
+    try {
+      const res = await api('/api/ask', { method:'POST', headers:{...H,'Content-Type':'application/json'},
+        body: JSON.stringify({ question, mode:$('#mode').value, rerank:$('#rerank').checked,
+                               k: Math.max(1, Math.min(10, parseInt($('#k').value)||4)) }) });
+      let html = '';
+      if (res.llm_note) html += `<div class="note">${esc(res.llm_note)}</div>`;
+      if (res.answer) html += `<div>${fmt(res.answer)}</div>`;
+      html += sourcesHtml(res);
+      wait.innerHTML = html;
+    } catch(e){ wait.innerHTML = `<div class="note">${esc(e.message)}</div>`; }
+    $('#q').disabled = false; $('#send').disabled = false; $('#q').focus();
+    $('#msgs').scrollTop = $('#msgs').scrollHeight;
+  }
+  $('#askForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const q = $('#q').value.trim(); if (!q || !ready) return;
+    $('#q').value = ''; ask(q);
+  });
+  $('#chips').addEventListener('click', ev => {
+    const c = ev.target.closest('.chip'); if (c && ready) ask(c.textContent);
+  });
+  $('#msgs').addEventListener('click', ev => {
+    const b = ev.target.closest('.cite'); if (!b) return;
+    const bubble = b.closest('.bubble'); const d = bubble && bubble.querySelector('#src-' + b.dataset.n);
+    if (d){ d.open = true; d.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  });
+
+  /* restore an existing library after refresh */
+  api('/api/session', { headers:H }).then(i => { if (i.ready) setReady(i); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
